@@ -19,6 +19,24 @@ def scan_directory(path):
             files.append(filepath)
     return files
 
+def find_duplicates(files):
+    hash_map = {}
+    duplicates = {}
+    
+    for filepath in files:
+        try:
+            file_hash = calculate_hash(filepath)
+            if file_hash in hash_map:
+                if file_hash not in duplicates:
+                    duplicates[file_hash] = [hash_map[file_hash]]
+                duplicates[file_hash].append(filepath)
+            else:
+                hash_map[file_hash] = filepath
+        except Exception as e:
+            print(f"Error processing {filepath}: {e}")
+    
+    return duplicates
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <directory>")
@@ -31,8 +49,16 @@ def main():
     
     files = scan_directory(directory)
     print(f"Found {len(files)} files")
-    for file in files:
-        print(file)
+    
+    duplicates = find_duplicates(files)
+    if duplicates:
+        print(f"\nFound {len(duplicates)} groups of duplicate files:")
+        for file_hash, file_list in duplicates.items():
+            print(f"\nHash: {file_hash}")
+            for file in file_list:
+                print(f"  {file}")
+    else:
+        print("\nNo duplicates found")
     
 if __name__ == "__main__":
     main()
