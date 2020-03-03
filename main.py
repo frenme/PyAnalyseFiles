@@ -37,6 +37,26 @@ def find_duplicates(files):
     
     return duplicates
 
+def build_tree_structure(path):
+    tree = {}
+    for root, dirs, files in os.walk(path):
+        rel_path = os.path.relpath(root, path)
+        if rel_path == ".":
+            rel_path = ""
+        
+        current = tree
+        if rel_path:
+            parts = rel_path.split(os.sep)
+            for part in parts:
+                if part not in current:
+                    current[part] = {}
+                current = current[part]
+        
+        for file in files:
+            current[file] = None
+    
+    return tree
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <directory>")
