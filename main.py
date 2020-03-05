@@ -57,6 +57,17 @@ def build_tree_structure(path):
     
     return tree
 
+def print_tree(tree, prefix="", is_last=True):
+    items = list(tree.items())
+    for i, (name, subtree) in enumerate(items):
+        is_last_item = i == len(items) - 1
+        current_prefix = "└── " if is_last_item else "├── "
+        print(f"{prefix}{current_prefix}{name}")
+        
+        if subtree is not None:
+            next_prefix = prefix + ("    " if is_last_item else "│   ")
+            print_tree(subtree, next_prefix, is_last_item)
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <directory>")
