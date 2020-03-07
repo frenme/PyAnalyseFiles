@@ -78,8 +78,12 @@ def main():
         print(f"Directory {directory} does not exist")
         sys.exit(1)
     
+    print(f"Directory structure of {directory}:")
+    tree = build_tree_structure(directory)
+    print_tree(tree)
+    
     files = scan_directory(directory)
-    print(f"Found {len(files)} files")
+    print(f"\nFound {len(files)} files")
     
     duplicates = find_duplicates(files)
     if duplicates:
