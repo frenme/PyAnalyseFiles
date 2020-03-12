@@ -69,6 +69,37 @@ def print_tree(tree, prefix="", is_last=True):
             next_prefix = prefix + ("    " if is_last_item else "│   ")
             print_tree(subtree, next_prefix, is_last_item)
 
+def get_file_info(filepath):
+    stat = os.stat(filepath)
+    return {
+        'path': filepath,
+        'size': stat.st_size,
+        'created': stat.st_ctime,
+        'modified': stat.st_mtime
+    }
+
+def sort_files_by_size(files):
+    file_info = []
+    for filepath in files:
+        try:
+            info = get_file_info(filepath)
+            file_info.append(info)
+        except Exception as e:
+            print(f"Error getting info for {filepath}: {e}")
+    
+    return sorted(file_info, key=lambda x: x['size'], reverse=True)
+
+def sort_files_by_date(files):
+    file_info = []
+    for filepath in files:
+        try:
+            info = get_file_info(filepath)
+            file_info.append(info)
+        except Exception as e:
+            print(f"Error getting info for {filepath}: {e}")
+    
+    return sorted(file_info, key=lambda x: x['created'], reverse=True)
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <directory>")
