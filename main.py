@@ -117,6 +117,18 @@ def main():
     files = scan_directory(directory)
     print(f"\nFound {len(files)} files")
     
+    print("\nFiles sorted by size (largest first):")
+    sorted_by_size = sort_files_by_size(files)
+    for info in sorted_by_size[:10]:
+        size_mb = info['size'] / (1024 * 1024)
+        print(f"  {size_mb:.2f} MB - {info['path']}")
+    
+    print("\nFiles sorted by creation date (newest first):")
+    sorted_by_date = sort_files_by_date(files)
+    for info in sorted_by_date[:10]:
+        date_str = datetime.datetime.fromtimestamp(info['created']).strftime('%Y-%m-%d %H:%M:%S')
+        print(f"  {date_str} - {info['path']}")
+    
     duplicates = find_duplicates(files)
     if duplicates:
         print(f"\nFound {len(duplicates)} groups of duplicate files:")
