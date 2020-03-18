@@ -4,6 +4,7 @@ import os
 import sys
 import hashlib
 import datetime
+import json
 
 def calculate_hash(filepath):
     sha256_hash = hashlib.sha256()
