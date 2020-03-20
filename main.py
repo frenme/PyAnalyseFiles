@@ -101,6 +101,34 @@ def sort_files_by_date(files):
     
     return sorted(file_info, key=lambda x: x['created'], reverse=True)
 
+def load_cache(cache_file=".cache.json"):
+    if os.path.exists(cache_file):
+        try:
+            with open(cache_file, 'r') as f:
+                return json.load(f)
+        except Exception as e:
+            print(f"Error loading cache: {e}")
+    return {}
+
+def save_cache(cache_data, cache_file=".cache.json"):
+    try:
+        with open(cache_file, 'w') as f:
+            json.dump(cache_data, f, indent=2)
+    except Exception as e:
+        print(f"Error saving cache: {e}")
+
+def get_cached_hash(filepath, cache_data):
+    try:
+        stat = os.stat(filepath)
+        file_key = filepath
+        if file_key in cache_data:
+            cached_info = cache_data[file_key]
+            if cached_info.get('mtime') == stat.st_mtime and cached_info.get('size') == stat.st_size:
+                return cached_info.get('hash')
+    except Exception:
+        pass
+    return None
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <directory>")
