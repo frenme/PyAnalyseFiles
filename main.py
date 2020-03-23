@@ -21,13 +21,25 @@ def scan_directory(path):
             files.append(filepath)
     return files
 
-def find_duplicates(files):
+def find_duplicates(files, cache_data=None):
+    if cache_data is None:
+        cache_data = {}
+    
     hash_map = {}
     duplicates = {}
     
     for filepath in files:
         try:
-            file_hash = calculate_hash(filepath)
+            file_hash = get_cached_hash(filepath, cache_data)
+            if file_hash is None:
+                file_hash = calculate_hash(filepath)
+                stat = os.stat(filepath)
+                cache_data[filepath] = {
+                    'hash': file_hash,
+                    'mtime': stat.st_mtime,
+                    'size': stat.st_size
+                }
+            
             if file_hash in hash_map:
                 if file_hash not in duplicates:
                     duplicates[file_hash] = [hash_map[file_hash]]
