@@ -151,6 +151,9 @@ def main():
         print(f"Directory {directory} does not exist")
         sys.exit(1)
     
+    cache_data = load_cache()
+    print("Cache loaded")
+    
     print(f"Directory structure of {directory}:")
     tree = build_tree_structure(directory)
     print_tree(tree)
@@ -170,7 +173,7 @@ def main():
         date_str = datetime.datetime.fromtimestamp(info['created']).strftime('%Y-%m-%d %H:%M:%S')
         print(f"  {date_str} - {info['path']}")
     
-    duplicates = find_duplicates(files)
+    duplicates = find_duplicates(files, cache_data)
     if duplicates:
         print(f"\nFound {len(duplicates)} groups of duplicate files:")
         for file_hash, file_list in duplicates.items():
@@ -179,6 +182,9 @@ def main():
                 print(f"  {file}")
     else:
         print("\nNo duplicates found")
+    
+    save_cache(cache_data)
+    print("\nCache saved")
     
 if __name__ == "__main__":
     main()
