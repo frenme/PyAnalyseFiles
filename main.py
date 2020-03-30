@@ -142,6 +142,16 @@ def get_cached_hash(filepath, cache_data):
         pass
     return None
 
+def create_parser():
+    parser = argparse.ArgumentParser(description='Directory analyzer utility')
+    parser.add_argument('directory', help='Directory to analyze')
+    parser.add_argument('--no-tree', action='store_true', help='Skip tree display')
+    parser.add_argument('--no-duplicates', action='store_true', help='Skip duplicate detection')
+    parser.add_argument('--no-sort', action='store_true', help='Skip file sorting')
+    parser.add_argument('--cache-file', default='.cache.json', help='Cache file path')
+    parser.add_argument('--max-files', type=int, default=10, help='Max files to show in sorted lists')
+    return parser
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python main.py <directory>")
