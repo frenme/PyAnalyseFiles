@@ -153,48 +153,50 @@ def create_parser():
     return parser
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python main.py <directory>")
-        sys.exit(1)
+    parser = create_parser()
+    args = parser.parse_args()
     
-    directory = sys.argv[1]
+    directory = args.directory
     if not os.path.exists(directory):
         print(f"Directory {directory} does not exist")
         sys.exit(1)
     
-    cache_data = load_cache()
+    cache_data = load_cache(args.cache_file)
     print("Cache loaded")
     
-    print(f"Directory structure of {directory}:")
-    tree = build_tree_structure(directory)
-    print_tree(tree)
+    if not args.no_tree:
+        print(f"Directory structure of {directory}:")
+        tree = build_tree_structure(directory)
+        print_tree(tree)
     
     files = scan_directory(directory)
     print(f"\nFound {len(files)} files")
     
-    print("\nFiles sorted by size (largest first):")
-    sorted_by_size = sort_files_by_size(files)
-    for info in sorted_by_size[:10]:
-        size_mb = info['size'] / (1024 * 1024)
-        print(f"  {size_mb:.2f} MB - {info['path']}")
+    if not args.no_sort:
+        print("\nFiles sorted by size (largest first):")
+        sorted_by_size = sort_files_by_size(files)
+        for info in sorted_by_size[:args.max_files]:
+            size_mb = info['size'] / (1024 * 1024)
+            print(f"  {size_mb:.2f} MB - {info['path']}")
+        
+        print("\nFiles sorted by creation date (newest first):")
+        sorted_by_date = sort_files_by_date(files)
+        for info in sorted_by_date[:args.max_files]:
+            date_str = datetime.datetime.fromtimestamp(info['created']).strftime('%Y-%m-%d %H:%M:%S')
+            print(f"  {date_str} - {info['path']}")
     
-    print("\nFiles sorted by creation date (newest first):")
-    sorted_by_date = sort_files_by_date(files)
-    for info in sorted_by_date[:10]:
-        date_str = datetime.datetime.fromtimestamp(info['created']).strftime('%Y-%m-%d %H:%M:%S')
-        print(f"  {date_str} - {info['path']}")
+    if not args.no_duplicates:
+        duplicates = find_duplicates(files, cache_data)
+        if duplicates:
+            print(f"\nFound {len(duplicates)} groups of duplicate files:")
+            for file_hash, file_list in duplicates.items():
+                print(f"\nHash: {file_hash}")
+                for file in file_list:
+                    print(f"  {file}")
+        else:
+            print("\nNo duplicates found")
     
-    duplicates = find_duplicates(files, cache_data)
-    if duplicates:
-        print(f"\nFound {len(duplicates)} groups of duplicate files:")
-        for file_hash, file_list in duplicates.items():
-            print(f"\nHash: {file_hash}")
-            for file in file_list:
-                print(f"  {file}")
-    else:
-        print("\nNo duplicates found")
-    
-    save_cache(cache_data)
+    save_cache(cache_data, args.cache_file)
     print("\nCache saved")
     
 if __name__ == "__main__":
