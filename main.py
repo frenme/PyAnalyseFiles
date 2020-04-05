@@ -150,6 +150,8 @@ def create_parser():
     parser.add_argument('--no-sort', action='store_true', help='Skip file sorting')
     parser.add_argument('--cache-file', default='.cache.json', help='Cache file path')
     parser.add_argument('--max-files', type=int, default=10, help='Max files to show in sorted lists')
+    parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
+    parser.add_argument('--quiet', '-q', action='store_true', help='Quiet mode')
     return parser
 
 def main():
