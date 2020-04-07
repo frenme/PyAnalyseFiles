@@ -164,7 +164,8 @@ def main():
         sys.exit(1)
     
     cache_data = load_cache(args.cache_file)
-    print("Cache loaded")
+    if not args.quiet:
+        print("Cache loaded")
     
     if not args.no_tree:
         print(f"Directory structure of {directory}:")
@@ -199,7 +200,8 @@ def main():
             print("\nNo duplicates found")
     
     save_cache(cache_data, args.cache_file)
-    print("\nCache saved")
+    if not args.quiet:
+        print("\nCache saved")
     
 if __name__ == "__main__":
     main()
