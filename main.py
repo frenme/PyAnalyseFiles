@@ -22,17 +22,23 @@ def scan_directory(path):
             files.append(filepath)
     return files
 
-def find_duplicates(files, cache_data=None):
+def find_duplicates(files, cache_data=None, verbose=False):
     if cache_data is None:
         cache_data = {}
     
     hash_map = {}
     duplicates = {}
+    total_files = len(files)
     
-    for filepath in files:
+    for i, filepath in enumerate(files):
+        if verbose and i % 100 == 0:
+            print(f"Processing {i}/{total_files} files...")
+        
         try:
             file_hash = get_cached_hash(filepath, cache_data)
             if file_hash is None:
+                if verbose:
+                    print(f"Hashing: {filepath}")
                 file_hash = calculate_hash(filepath)
                 stat = os.stat(filepath)
                 cache_data[filepath] = {
@@ -189,7 +195,7 @@ def main():
             print(f"  {date_str} - {info['path']}")
     
     if not args.no_duplicates:
-        duplicates = find_duplicates(files, cache_data)
+        duplicates = find_duplicates(files, cache_data, args.verbose)
         if duplicates:
             print(f"\nFound {len(duplicates)} groups of duplicate files:")
             for file_hash, file_list in duplicates.items():
