@@ -158,6 +158,7 @@ def create_parser():
     parser.add_argument('--max-files', type=int, default=10, help='Max files to show in sorted lists')
     parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
     parser.add_argument('--quiet', '-q', action='store_true', help='Quiet mode')
+    parser.add_argument('--exclude-ext', nargs='*', help='File extensions to exclude')
     return parser
 
 def main():
