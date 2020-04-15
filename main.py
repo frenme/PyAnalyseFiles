@@ -22,6 +22,20 @@ def scan_directory(path):
             files.append(filepath)
     return files
 
+def filter_files(files, exclude_ext=None):
+    if not exclude_ext:
+        return files
+    
+    filtered = []
+    exclude_set = set(ext.lower() for ext in exclude_ext)
+    
+    for filepath in files:
+        _, ext = os.path.splitext(filepath)
+        if ext.lower().lstrip('.') not in exclude_set:
+            filtered.append(filepath)
+    
+    return filtered
+
 def find_duplicates(files, cache_data=None, verbose=False):
     if cache_data is None:
         cache_data = {}
@@ -180,6 +194,7 @@ def main():
         print_tree(tree)
     
     files = scan_directory(directory)
+    files = filter_files(files, args.exclude_ext)
     print(f"\nFound {len(files)} files")
     
     if not args.no_sort:
