@@ -22,17 +22,25 @@ def scan_directory(path):
             files.append(filepath)
     return files
 
-def filter_files(files, exclude_ext=None):
-    if not exclude_ext:
-        return files
-    
+def filter_files(files, exclude_ext=None, min_size=0):
     filtered = []
-    exclude_set = set(ext.lower() for ext in exclude_ext)
+    exclude_set = set(ext.lower() for ext in exclude_ext) if exclude_ext else set()
     
     for filepath in files:
-        _, ext = os.path.splitext(filepath)
-        if ext.lower().lstrip('.') not in exclude_set:
+        try:
+            if min_size > 0:
+                file_size = os.path.getsize(filepath)
+                if file_size < min_size:
+                    continue
+            
+            if exclude_ext:
+                _, ext = os.path.splitext(filepath)
+                if ext.lower().lstrip('.') in exclude_set:
+                    continue
+            
             filtered.append(filepath)
+        except Exception as e:
+            print(f"Error filtering {filepath}: {e}")
     
     return filtered
 
@@ -173,6 +181,7 @@ def create_parser():
     parser.add_argument('--verbose', '-v', action='store_true', help='Verbose output')
     parser.add_argument('--quiet', '-q', action='store_true', help='Quiet mode')
     parser.add_argument('--exclude-ext', nargs='*', help='File extensions to exclude')
+    parser.add_argument('--min-size', type=int, default=0, help='Minimum file size in bytes')
     return parser
 
 def main():
@@ -194,7 +203,7 @@ def main():
         print_tree(tree)
     
     files = scan_directory(directory)
-    files = filter_files(files, args.exclude_ext)
+    files = filter_files(files, args.exclude_ext, args.min_size)
     print(f"\nFound {len(files)} files")
     
     if not args.no_sort:
