@@ -44,6 +44,16 @@ def filter_files(files, exclude_ext=None, min_size=0):
     
     return filtered
 
+def format_size(size_bytes):
+    if size_bytes < 1024:
+        return f"{size_bytes} B"
+    elif size_bytes < 1024**2:
+        return f"{size_bytes/1024:.1f} KB"
+    elif size_bytes < 1024**3:
+        return f"{size_bytes/(1024**2):.1f} MB"
+    else:
+        return f"{size_bytes/(1024**3):.1f} GB"
+
 def find_duplicates(files, cache_data=None, verbose=False):
     if cache_data is None:
         cache_data = {}
@@ -210,8 +220,8 @@ def main():
         print("\nFiles sorted by size (largest first):")
         sorted_by_size = sort_files_by_size(files)
         for info in sorted_by_size[:args.max_files]:
-            size_mb = info['size'] / (1024 * 1024)
-            print(f"  {size_mb:.2f} MB - {info['path']}")
+            size_str = format_size(info['size'])
+            print(f"  {size_str} - {info['path']}")
         
         print("\nFiles sorted by creation date (newest first):")
         sorted_by_date = sort_files_by_date(files)
