@@ -157,15 +157,16 @@ def load_cache(cache_file=".cache.json"):
         try:
             with open(cache_file, 'r') as f:
                 return json.load(f)
-        except Exception as e:
+        except (json.JSONDecodeError, IOError) as e:
             print(f"Error loading cache: {e}")
+            return {}
     return {}
 
 def save_cache(cache_data, cache_file=".cache.json"):
     try:
         with open(cache_file, 'w') as f:
             json.dump(cache_data, f, indent=2)
-    except Exception as e:
+    except (IOError, OSError) as e:
         print(f"Error saving cache: {e}")
 
 def get_cached_hash(filepath, cache_data):
