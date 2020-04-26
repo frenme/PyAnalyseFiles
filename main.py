@@ -193,6 +193,7 @@ def create_parser():
     parser.add_argument('--quiet', '-q', action='store_true', help='Quiet mode')
     parser.add_argument('--exclude-ext', nargs='*', help='File extensions to exclude')
     parser.add_argument('--min-size', type=int, default=0, help='Minimum file size in bytes')
+    parser.add_argument('--tree-only', action='store_true', help='Show only directory tree')
     return parser
 
 def main():
@@ -212,6 +213,9 @@ def main():
         print(f"Directory structure of {directory}:")
         tree = build_tree_structure(directory)
         print_tree(tree)
+    
+    if args.tree_only:
+        return
     
     files = scan_directory(directory)
     files = filter_files(files, args.exclude_ext, args.min_size)
