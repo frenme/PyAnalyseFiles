@@ -9,10 +9,14 @@ import argparse
 
 def calculate_hash(filepath):
     sha256_hash = hashlib.sha256()
-    with open(filepath, "rb") as f:
-        for chunk in iter(lambda: f.read(4096), b""):
-            sha256_hash.update(chunk)
-    return sha256_hash.hexdigest()
+    try:
+        with open(filepath, "rb") as f:
+            for chunk in iter(lambda: f.read(4096), b""):
+                sha256_hash.update(chunk)
+        return sha256_hash.hexdigest()
+    except (IOError, OSError) as e:
+        print(f"Error reading file {filepath}: {e}")
+        return None
 
 def scan_directory(path):
     files = []
@@ -72,6 +76,8 @@ def find_duplicates(files, cache_data=None, verbose=False):
                 if verbose:
                     print(f"Hashing: {filepath}")
                 file_hash = calculate_hash(filepath)
+                if file_hash is None:
+                    continue
                 stat = os.stat(filepath)
                 cache_data[filepath] = {
                     'hash': file_hash,
