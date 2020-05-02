@@ -211,6 +211,18 @@ def main():
         print(f"Directory {directory} does not exist")
         sys.exit(1)
     
+    if not os.path.isdir(directory):
+        print(f"{directory} is not a directory")
+        sys.exit(1)
+    
+    if args.max_files < 1:
+        print("max-files must be at least 1")
+        sys.exit(1)
+    
+    if args.min_size < 0:
+        print("min-size cannot be negative")
+        sys.exit(1)
+    
     cache_data = load_cache(args.cache_file)
     if not args.quiet:
         print("Cache loaded")
