@@ -236,8 +236,15 @@ def main():
         return
     
     files = scan_directory(directory)
+    original_count = len(files)
     files = filter_files(files, args.exclude_ext, args.min_size)
-    print(f"\nFound {len(files)} files")
+    filtered_count = len(files)
+    
+    total_size = sum(os.path.getsize(f) for f in files if os.path.exists(f))
+    print(f"\nFound {filtered_count} files")
+    if original_count != filtered_count:
+        print(f"Filtered from {original_count} total files")
+    print(f"Total size: {format_size(total_size)}")
     
     if not args.no_sort:
         print("\nFiles sorted by size (largest first):")
