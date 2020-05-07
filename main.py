@@ -264,7 +264,8 @@ def main():
         if duplicates:
             print(f"\nFound {len(duplicates)} groups of duplicate files:")
             for file_hash, file_list in duplicates.items():
-                print(f"\nHash: {file_hash}")
+                short_hash = file_hash[:16] + "..." if len(file_hash) > 16 else file_hash
+                print(f"\nHash: {short_hash}")
                 for file in file_list:
                     print(f"  {file}")
         else:
